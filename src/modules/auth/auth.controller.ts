@@ -1,10 +1,10 @@
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { authService } from "./auth.service";
 import sendResponse from "../../utils/sendResponse";
 
 
 
-const singUpUser = async (req: Request, res: Response) => {
+const singUpUser = async (req: Request, res: Response,next:NextFunction) => {
   try {
       
     const result = await authService.singUpUserIntoDB(req.body)
@@ -15,18 +15,13 @@ const singUpUser = async (req: Request, res: Response) => {
       message: "User registered successfully",
       data: result.rows[0]
     });
-  } catch (error: any) {
-    sendResponse(res,{
-      statusCode: 409,
-      success: false,
-      message: error?.massage,
-      error: error
-    });
+  } catch (error) {
+    next(error)
   }
 };
 
 
-const loginUser = async(req: Request, res: Response)=>{
+const loginUser = async(req: Request, res: Response,next:NextFunction)=>{
 
     try{
         const result = await authService.loginUserIntoDB(req.body);
@@ -38,13 +33,8 @@ const loginUser = async(req: Request, res: Response)=>{
       data: result
     });
 
-    } catch (error: any) {
-    sendResponse(res,{
-      statusCode:401,
-      success: false,
-      message: error?.message,
-      error: error
-    })
+    } catch (error) {
+   next(error)
   }
 
 };

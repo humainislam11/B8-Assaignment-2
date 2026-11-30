@@ -2,7 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import sendResponse from "../../utils/sendResponse";
 import { eventService } from "./event.service";
 
-const createEvent = async (req: Request, res: Response,next: NextFunction) => {
+const createEvent = async (req: Request, res: Response,next:NextFunction) => {
   try {
       const organizerId = req.user!.id;
     const result = await eventService.createEventIntoDB(req.body,organizerId)
@@ -13,14 +13,14 @@ const createEvent = async (req: Request, res: Response,next: NextFunction) => {
         message: "Event created successfully",
         data: result
     });
-  } catch (error: any) {
-      next(error)
+  } catch (error) {
+     next(error)
     
   }
 };
 
 
-const getAllEvents =  async (req: Request, res: Response) => {
+const getAllEvents =  async (req: Request, res: Response,next: NextFunction) => {
 
  
   try {
@@ -33,18 +33,13 @@ const getAllEvents =  async (req: Request, res: Response) => {
       message: "Events retrieved successfully",
       data: result,
     });
-  } catch (error: any) {
-    sendResponse(res, {
-      statusCode: 500,
-      success: false,
-      message: error?.message,
-      error: error
-    });
+  } catch (error) {
+   next(error);
   }
 };
 
 
-const getSingleEvent = async (req: Request, res: Response) => {
+const getSingleEvent = async (req: Request, res: Response,next:NextFunction) => {
       try{
         
       const {id} = req.params;
@@ -68,18 +63,13 @@ const getSingleEvent = async (req: Request, res: Response) => {
       data: result.rows[0],
     });
 
-      }catch (error: any) {
-    sendResponse(res, {
-      statusCode: 500,
-      success: false,
-      message: error?.message,
-      error: error
-    });
+      }catch (error) {
+   next(error)
   }
 };
 
 
-const updateEvent = async (req: Request,res: Response) => {
+const updateEvent = async (req: Request,res: Response,next:NextFunction) => {
   try {
     const eventId = Number(req.params.id);
 
@@ -100,13 +90,30 @@ const updateEvent = async (req: Request,res: Response) => {
       message: "Event updated successfully",
       data: result,
     });
-  } catch (error : any) {
-      sendResponse(res, {
-      statusCode: 500,
-      success: false,
-      message: error?.message,
-      error: error
+  } catch (error) {
+     next(error)
+  }
+};
+
+
+const deleteEvent = async (req: Request, res: Response,next:NextFunction) => {
+  try {
+    const eventId = Number(req.params.id);
+    if (Number.isNaN(eventId) || eventId <= 0) {
+      throw new Error("Invalid event ID");
+    }
+
+    const userId = req.user!.id;
+    await eventService.deleteEventFromDB(eventId, userId);
+
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Event deleted successfully",
+      data: null,
     });
+  } catch (error) {
+  next(error)
   }
 };
 
@@ -115,5 +122,6 @@ export const eventController = {
     createEvent,
     getAllEvents,
     getSingleEvent,
-    updateEvent
+    updateEvent,
+    deleteEvent
 }

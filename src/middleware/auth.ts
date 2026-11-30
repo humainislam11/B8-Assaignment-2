@@ -36,7 +36,16 @@ const auth = (...roles: Role[])=>{
         });
       };
 
-    const decode = jwt.verify(token as string,config.jwt_secret) as JwtPayload;
+      let decode : JwtPayload
+
+    try {
+        decode = jwt.verify(token as string, config.jwt_secret) as JwtPayload;
+      } catch {
+        return res.status(401).json({
+          success: false,
+          message: "Unauthorized: Invalid or expired token",
+        });
+      }
 
     const user = await pool.query(`
         SELECT id, role FROM users WHERE id=$1

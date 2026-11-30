@@ -4,6 +4,7 @@ import type { IUser } from "./auth.interface";
 import { pool } from '../../db';
 import jwt from 'jsonwebtoken';
 import config from '../../config';
+import AppError from '../../utils/AppError';
 
 
 
@@ -40,7 +41,7 @@ const loginUserIntoDB = async(payload: {email: string, password: string})=>{
         `,[email]);
     
        if(result.rowCount === 0) {
-         throw new Error("Invalid email or password")
+         throw new AppError(401,"Invalid email or password")
        };
 
        const user = result.rows[0];
@@ -49,7 +50,7 @@ const loginUserIntoDB = async(payload: {email: string, password: string})=>{
 
        
        if(!matchPassword) {
-         throw new Error("Invalid email or password")
+         throw new AppError(401,"Invalid email or password")
        };
 
       

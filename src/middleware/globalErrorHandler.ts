@@ -1,12 +1,18 @@
 import type { NextFunction, Request, Response } from "express";
 
+const globalErrorHandler = (
+  err: any,
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  const statusCode = err?.statusCode || 500;
+  const message = err?.message || "Something went wrong!";
 
-const globalErrorHandler = (err:any, req : Request, res: Response, next : NextFunction) => {
-  console.error(err.stack); // Log the error
-
-  res.status(500).json({
+  res.status(statusCode).json({
     success: false,
-    message: err.message || "Internal Server Error",
+    message,
+    error: err,
   });
 };
 

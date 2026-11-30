@@ -1,4 +1,5 @@
 import { pool } from "../../db";
+import AppError from "../../utils/AppError";
 import type { ICreateEventPayload, IEvent, IUpdateEventPayload } from "./event.interface";
 
 
@@ -16,16 +17,16 @@ if (
     total_seats === undefined ||
     price === undefined
   ) {
-    throw new Error("All required event fields must be provided");
+    throw new AppError(400,"All required event fields must be provided");
   };
 
 
   if (typeof total_seats !== "number" || total_seats <= 0) {
-    throw new Error("total_seats must be a positive number");
+    throw new AppError(400,"total_seats must be a positive number");
   };
 
   if (typeof price !== "number" || price < 0) {
-    throw new Error( "price must be a non-negative number");
+    throw new AppError(400, "price must be a non-negative number");
   };
 
 
@@ -114,25 +115,25 @@ const updateEventFromDB = async (
   );
 
   if (existingResult.rowCount === 0) {
-    throw new Error( "Event not found");
+    throw new AppError(404, "Event not found");
   }
 
   const existingEvent = existingResult.rows[0]!;
 
   if (existingEvent.organizer_id !== userId) {
-    throw new Error( "You are not authorized to update this event");
+    throw new AppError(403, "You are not authorized to update this event");
   }
 
   const nextAvailableSeats = existingEvent.available_seats;
   if (payload.total_seats !== undefined) {
     if (typeof payload.total_seats !== "number" || payload.total_seats <= 0) {
-      throw new Error( "total_seats must be a positive number");
+      throw new AppError(400, "total_seats must be a positive number");
     }
 
     const bookedSeats = existingEvent.total_seats - existingEvent.available_seats;
 
     if (payload.total_seats < bookedSeats) {
-      throw new Error( "total_seats cannot be less than already booked seats"
+      throw new AppError(400, "total_seats cannot be less than already booked seats"
       );
     }
 
@@ -173,10 +174,55 @@ const updateEventFromDB = async (
 
 
 
+const deleteEventFromDB = async (eventId: number,userId: number
+): Promise<null> => {
+ 
+  const existingResult = await pool.query(
+    `SELECT * FROM events WHERE id = $1`,
+    [eventId]
+  );
+
+  if (existingResult.rowCount === 0) {
+    throw new AppError(404,"Event not found");
+  }
+
+  const existingEvent = existingResult.rows[0]!;
+
+  if (existingEvent.organizer_id !== userId) {
+    throw new AppError(403,"You are not authorized to delete this event");
+  }
+
+  const confirmedBookingsResult = await pool.query(
+    `
+    SELECT id FROM bookings
+    WHERE event_id = $1 AND status = 'confirmed'
+    LIMIT 1
+    `,
+    [eventId]
+  );
+
+  if ((confirmedBookingsResult.rowCount ?? 0) > 0) {
+    throw new AppError(400,"Cannot delete event with confirmed bookings"
+    );
+  }
+
+ 
+  await pool.query(
+    `DELETE FROM bookings WHERE event_id = $1 AND status = 'cancelled'`,
+    [eventId]
+  );
+
+  await pool.query(`DELETE FROM events WHERE id = $1`, [eventId]);
+
+  return null;
+};
+
+
 
 export const eventService = {
     createEventIntoDB,
     getAllEventsFromDB,
     getSingleEventFromDB,
-    updateEventFromDB
+    updateEventFromDB,
+    deleteEventFromDB
 }
