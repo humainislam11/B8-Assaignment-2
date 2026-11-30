@@ -6,9 +6,9 @@ A modular backend REST API built with Node.js, Express.js (v5), TypeScript, and 
 
 Live URL: https://your-live-url.onrender.com
 
-GitHub Repo: https://github.com/<your-username>/B8-Assignment-2
+GitHub Repo: https://github.com/humainislam11/B8-Assaignment-2
 
-Interview Video: https://drive.google.com/...
+Interview Video: https://drive.google.com/drive/folders/1tI61U4rLb5huyr3mqNIVxXF3ryw6K3-g
 
 🛠️ Tech Stack
 
