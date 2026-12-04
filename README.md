@@ -4,7 +4,7 @@ A modular backend REST API built with Node.js, Express.js (v5), TypeScript, and 
 
 🔗 Links
 
-Live URL: https://your-live-url.onrender.com
+Live URL: https://b8-assignment-2.vercel.app/
 
 GitHub Repo: https://github.com/humainislam11/B8-Assaignment-2
 
