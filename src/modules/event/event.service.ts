@@ -108,6 +108,9 @@ const updateEventFromDB = async (
   payload: IUpdateEventPayload,
   userId: number
 ): Promise<IEvent> => {
+  if (!payload || Object.keys(payload).length === 0) {
+    throw new AppError(400, "Update payload cannot be empty");
+  }
 
   const existingResult = await pool.query(
     `SELECT * FROM events WHERE id = $1`,
@@ -124,7 +127,8 @@ const updateEventFromDB = async (
     throw new AppError(403, "You are not authorized to update this event");
   }
 
-  const nextAvailableSeats = existingEvent.available_seats;
+  let nextAvailableSeats = existingEvent.available_seats;
+
   if (payload.total_seats !== undefined) {
     if (typeof payload.total_seats !== "number" || payload.total_seats <= 0) {
       throw new AppError(400, "total_seats must be a positive number");
@@ -133,11 +137,13 @@ const updateEventFromDB = async (
     const bookedSeats = existingEvent.total_seats - existingEvent.available_seats;
 
     if (payload.total_seats < bookedSeats) {
-      throw new AppError(400, "total_seats cannot be less than already booked seats"
+      throw new AppError(
+        400,
+        "total_seats cannot be less than already booked seats"
       );
     }
 
-      const  nextAvailableSeats = payload.total_seats - bookedSeats;
+    nextAvailableSeats = payload.total_seats - bookedSeats;
   }
 
   const updatedResult = await pool.query(
