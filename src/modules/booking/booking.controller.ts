@@ -3,7 +3,11 @@ import sendResponse from "../../utils/sendResponse.js";
 import { bookingService } from "./booking.service.js";
 import AppError from "../../utils/AppError.js";
 
-const createBooking = async (req: Request,res: Response,next: NextFunction) => {
+const createBooking = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
   try {
     const userId = req.user!.id;
     const result = await bookingService.createBookingIntoDB(req.body, userId);
@@ -11,17 +15,19 @@ const createBooking = async (req: Request,res: Response,next: NextFunction) => {
     sendResponse(res, {
       statusCode: 201,
       success: true,
-      message: "Event tickets booked successfully",
+      message: "Tickets booked successfully",
       data: result,
     });
   } catch (error) {
-     next(error)
+    next(error);
   }
 };
 
-
-
-const getUserBookings = async (req: Request,res: Response,next: NextFunction) => {
+const getUserBookings = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
   try {
     const userId = req.user!.id;
     const result = await bookingService.getUserBookingsFromDB(userId);
@@ -37,7 +43,11 @@ const getUserBookings = async (req: Request,res: Response,next: NextFunction) =>
   }
 };
 
-const cancelBooking = async (req: Request,res: Response,next: NextFunction) => {
+const cancelBooking = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
   try {
     const bookingId = Number(req.params.id);
     if (!Number.isInteger(bookingId) || bookingId <= 0) {
@@ -58,10 +68,8 @@ const cancelBooking = async (req: Request,res: Response,next: NextFunction) => {
   }
 };
 
-
-
 export const bookingController = {
   createBooking,
   getUserBookings,
-  cancelBooking
+  cancelBooking,
 };
