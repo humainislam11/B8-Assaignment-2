@@ -7,6 +7,7 @@ import { authRouter } from "./modules/auth/auth.route";
 import globalErrorHandler from "./middleware/globalErrorHandler";
 import { eventRouter } from "./modules/event/event.route";
 import { bookingRouter } from "./modules/booking/booking.route";
+import notFound from "./utils/notFound";
 
 const app: Application = express();
 
@@ -28,6 +29,8 @@ app.get("/", (req: Request, res: Response) => {
   });
 });
 
+
+app.use(notFound)
 app.use(globalErrorHandler)
 
 export default app;

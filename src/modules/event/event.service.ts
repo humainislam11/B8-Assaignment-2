@@ -65,12 +65,21 @@ if (
 };
 
 
-const getAllEventsFromDB = async()=>{
-   const result = await pool.query(`
-       SELECT * FROM events
-      `);
+const getAllEventsFromDB = async (filters?: { search?: string }) => {
+  const values: unknown[] = [];
+  let whereClause = "";
 
-      return result.rows;
+  if (filters?.search && filters.search.trim() !== "") {
+    values.push(`%${filters.search.trim()}%`);
+    whereClause = `WHERE title ILIKE $1 OR description ILIKE $1`;
+  }
+
+  const result = await pool.query<IEvent>(
+    `SELECT * FROM events ${whereClause} ORDER BY created_at DESC, id DESC`,
+    values
+  );
+
+  return result.rows;
 };
 
 const getSingleEventFromDB = async(id: string)=>{
